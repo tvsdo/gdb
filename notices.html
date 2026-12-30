@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notices | MAA GOURI FOUNDATION</title>
+  <meta name="theme-color" content="#1B365D">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="offline-banner" class="offline-banner">You are offline. Some live features require internet.</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-mark">MGF</div>
+        <div class="brand-text">
+          <span>MAA GOURI FOUNDATION</span>
+          <small>Official Notices</small>
+        </div>
+      </a>
+      <nav class="desktop-nav">
+        <a href="index.html" class="">Home</a>
+        <a href="about.html" class="">About</a>
+        <a href="services.html" class="">Services</a>
+        <a href="membership.html" class="">Membership</a>
+        <a href="loan.html" class="">Assistance</a>
+        <a href="notices.html" class="active">Notices</a>
+        <a href="support.html" class="">Support</a>
+        <a href="contact.html" class="">Contact</a>
+        <a href="login.html" class="btn btn-primary" style="min-height:38px;padding:0 16px;">Login</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" style="padding-top:24px;">
+    <h2 style="color:var(--primary);margin-bottom:16px;">Announcements &amp; Notices</h2>
+    <div id="notices-list" class="grid">
+      <div class="card"><p style="color:var(--muted);">Loading official notices...</p></div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>MAA GOURI FOUNDATION</strong> (মা গৌরী ফাউন্ডেশন) — Uttar Harishchandrapur, Malda, West Bengal</p>
+      <p>Official Contact / WhatsApp: <a href="https://wa.me/919733322375">9733322375</a></p>
+      <p class="footer-note">Any financial assistance is subject to eligibility, verification, applicable policies and applicable legal/regulatory requirements.</p>
+    </div>
+  </footer>
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <a href="index.html" class=""><span>Home</span></a>
+    <a href="services.html" class=""><span>Services</span></a>
+    <a href="membership.html" class=""><span>Member</span></a>
+    <a href="support.html" class=""><span>Support</span></a>
+    <a href="login.html" class=""><span>Login</span></a>
+  </nav>
+  <script src="api.js"></script><script src="auth.js"></script><script src="app.js"></script>
+  <script>
+    ApiClient.request('getNotices', {}, 'GET').then(res => {
+      const list = res.notices || [];
+      const el = document.getElementById('notices-list');
+      el.innerHTML = list.length
+        ? list.map(n => `<div class="card"><span class="badge badge-info">${ApiClient.escapeHtml(n.date)}</span><h3 style="margin:8px 0 4px;">${ApiClient.escapeHtml(n.title)}</h3><p style="font-size:14px;color:var(--muted);">${ApiClient.escapeHtml(n.body)}</p></div>`).join('')
+        : '<div class="card"><p style="color:var(--muted);">No active public notices at this moment. For assistance, contact 9733322375.</p></div>';
+    }).catch(() => {
+      document.getElementById('notices-list').innerHTML = '<div class="card"><p style="color:var(--muted);">Unable to load notices right now.</p></div>';
+    });
+  </script>
+</body>
+</html>

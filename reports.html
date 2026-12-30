@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Logs & Reports | Admin — MAA GOURI FOUNDATION</title>
+  <meta name="theme-color" content="#1B365D">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div style="font-weight:700;font-size:15px;margin-bottom:4px;padding:0 12px;">MAA GOURI FOUNDATION</div>
+      <div style="font-size:11px;color:#FDE68A;margin-bottom:18px;padding:0 12px;">Admin Control Console</div>
+      <a href="admin.html" class="">Dashboard</a>
+      <a href="members.html" class="">Members & KYC</a>
+      <a href="applications.html" class="">Applications</a>
+      <a href="collections.html" class="">Collections & Receipts</a>
+      <a href="reports.html" class="active">Reports & Audit Logs</a>
+      <a href="settings.html" class="">Notices & Settings</a>
+      <a href="#" onclick="Auth.logout()" style="color:#FCA5A5;margin-top:24px;">Logout</a>
+    </aside>
+    <main class="admin-main">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+        <h2 style="color:var(--primary);">Audit Logs & Reports</h2>
+        <span class="badge badge-info" id="admin-role-badge">Server-Verified Session</span>
+      </div>
+      <div class="card">
+      <h3 style="margin-bottom:12px;">Recent Security &amp; Activity Audit Logs</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead>
+          <tbody id="audit-body"><tr><td colspan="5">Loading audit logs...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    </main>
+  </div>
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
+  <script>
+    ApiClient.request('adminAuditLogs', {}, 'GET').then(res => {
+      const rows = res.logs || [];
+      document.getElementById('audit-body').innerHTML = rows.length
+        ? rows.map(l => `<tr><td>${ApiClient.escapeHtml(l.timestamp)}</td><td>${ApiClient.escapeHtml(l.actor)}</td><td>${ApiClient.escapeHtml(l.action)}</td><td>${ApiClient.escapeHtml(l.target)}</td><td>${ApiClient.escapeHtml(l.details)}</td></tr>`).join('')
+        : '<tr><td colspan="5">No audit entries recorded yet.</td></tr>';
+    }).catch(e => showToast(e.message));
+  </script>
+</body>
+</html>

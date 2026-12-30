@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Admin — MAA GOURI FOUNDATION</title>
+  <meta name="theme-color" content="#1B365D">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div style="font-weight:700;font-size:15px;margin-bottom:4px;padding:0 12px;">MAA GOURI FOUNDATION</div>
+      <div style="font-size:11px;color:#FDE68A;margin-bottom:18px;padding:0 12px;">Admin Control Console</div>
+      <a href="admin.html" class="active">Dashboard</a>
+      <a href="members.html" class="">Members & KYC</a>
+      <a href="applications.html" class="">Applications</a>
+      <a href="collections.html" class="">Collections & Receipts</a>
+      <a href="reports.html" class="">Reports & Audit Logs</a>
+      <a href="settings.html" class="">Notices & Settings</a>
+      <a href="#" onclick="Auth.logout()" style="color:#FCA5A5;margin-top:24px;">Logout</a>
+    </aside>
+    <main class="admin-main">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+        <h2 style="color:var(--primary);">Admin Dashboard</h2>
+        <span class="badge badge-info" id="admin-role-badge">Server-Verified Session</span>
+      </div>
+      <div class="grid grid-3">
+      <div class="card"><small style="color:var(--muted);">Total Members</small><h2 id="st-members">-</h2></div>
+      <div class="card"><small style="color:var(--muted);">Pending KYC</small><h2 id="st-kyc">-</h2></div>
+      <div class="card"><small style="color:var(--muted);">Pending Applications</small><h2 id="st-apps">-</h2></div>
+      <div class="card"><small style="color:var(--muted);">Active Accounts</small><h2 id="st-accounts">-</h2></div>
+      <div class="card"><small style="color:var(--muted);">Today's Collection</small><h2 id="st-collection">-</h2></div>
+      <div class="card"><small style="color:var(--muted);">Pending Tickets</small><h2 id="st-tickets">-</h2></div>
+    </div>
+    </main>
+  </div>
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
+  <script>
+    ApiClient.request('adminReports', {}, 'GET').then(res => {
+      const s = res.summary || {};
+      document.getElementById('st-members').textContent = s.totalMembers ?? 0;
+      document.getElementById('st-kyc').textContent = s.pendingKYC ?? 0;
+      document.getElementById('st-apps').textContent = s.pendingApplications ?? 0;
+      document.getElementById('st-accounts').textContent = s.activeAccounts ?? 0;
+      document.getElementById('st-collection').textContent = s.todayCollection ?? 0;
+      document.getElementById('st-tickets').textContent = s.pendingTickets ?? 0;
+    }).catch(e => { showToast(e.message); window.location.href = 'login.html'; });
+  </script>
+</body>
+</html>

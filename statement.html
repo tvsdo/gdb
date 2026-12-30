@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Statement | MAA GOURI FOUNDATION</title>
+  <meta name="theme-color" content="#1B365D">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="offline-banner" class="offline-banner">You are offline. Live data requires connection.</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="dashboard.html" class="brand">
+        <div class="brand-mark">MGF</div>
+        <div class="brand-text">
+          <span>Account Statement</span>
+          <small id="member-id-badge">MAA GOURI FOUNDATION</small>
+        </div>
+      </a>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="dashboard.html" class="btn btn-outline" style="min-height:36px;padding:0 12px;">Dashboard</a>
+        <button class="btn btn-secondary" style="min-height:36px;padding:0 12px;" onclick="Auth.logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+  <main class="container" style="padding:20px 16px;">
+    <div class="card no-print" style="margin-bottom:16px;">
+      <form id="stmt-form" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
+        <div class="form-group" style="margin:0;flex:1;min-width:140px;"><label>From</label><input class="form-control" type="date" name="from"></div>
+        <div class="form-group" style="margin:0;flex:1;min-width:140px;"><label>To</label><input class="form-control" type="date" name="to"></div>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <button type="button" class="btn btn-outline" onclick="window.print()">Print / Download</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--primary);margin-bottom:12px;">MAA GOURI FOUNDATION — Statement</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Description</th><th>Reference</th><th>Debit</th><th>Credit</th><th>Balance</th></tr></thead>
+          <tbody id="stmt-body"><tr><td colspan="6">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <nav class="bottom-nav" aria-label="Member Mobile Navigation">
+    <a href="dashboard.html" class=""><span>Home</span></a>
+    <a href="loan-application.html" class=""><span>Apply</span></a>
+    <a href="payment.html" class=""><span>Pay</span></a>
+    <a href="passbook.html" class=""><span>Passbook</span></a>
+    <a href="support.html" class=""><span>Support</span></a>
+  </nav>
+  <script src="api.js"></script><script src="auth.js"></script><script src="app.js"></script>
+  <script>
+    Auth.requireLogin();
+    async function loadStatement(range = {}) {
+      try {
+        const res = await ApiClient.request('getStatement', range);
+        const rows = res.entries || [];
+        document.getElementById('stmt-body').innerHTML = rows.length
+          ? rows.map(r => `<tr><td>${ApiClient.escapeHtml(r.date)}</td><td>${ApiClient.escapeHtml(r.particulars)}</td><td>${ApiClient.escapeHtml(r.receiptNo || '-')}</td><td>${r.debit || ''}</td><td>${r.credit || ''}</td><td>${r.balance}</td></tr>`).join('')
+          : '<tr><td colspan="6">No records found for selected period.</td></tr>';
+      } catch (e) { showToast(e.message); }
+    }
+    loadStatement();
+    document.getElementById('stmt-form').onsubmit = e => {
+      e.preventDefault();
+      loadStatement(Object.fromEntries(new FormData(e.target).entries()));
+    };
+  </script>
+</body>
+</html>

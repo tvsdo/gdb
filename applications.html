@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Application Management | Admin — MAA GOURI FOUNDATION</title>
+  <meta name="theme-color" content="#1B365D">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div style="font-weight:700;font-size:15px;margin-bottom:4px;padding:0 12px;">MAA GOURI FOUNDATION</div>
+      <div style="font-size:11px;color:#FDE68A;margin-bottom:18px;padding:0 12px;">Admin Control Console</div>
+      <a href="admin.html" class="">Dashboard</a>
+      <a href="members.html" class="">Members & KYC</a>
+      <a href="applications.html" class="active">Applications</a>
+      <a href="collections.html" class="">Collections & Receipts</a>
+      <a href="reports.html" class="">Reports & Audit Logs</a>
+      <a href="settings.html" class="">Notices & Settings</a>
+      <a href="#" onclick="Auth.logout()" style="color:#FCA5A5;margin-top:24px;">Logout</a>
+    </aside>
+    <main class="admin-main">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+        <h2 style="color:var(--primary);">Application Management</h2>
+        <span class="badge badge-info" id="admin-role-badge">Server-Verified Session</span>
+      </div>
+      <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>App ID</th><th>Member ID</th><th>Type</th><th>Amount</th><th>Status</th><th>Update Status</th></tr></thead>
+          <tbody id="adm-apps-body"><tr><td colspan="6">Loading applications...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    </main>
+  </div>
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+  <script src="admin.js"></script>
+  <script>
+    async function loadApps() {
+      try {
+        const res = await ApiClient.request('adminApplications', {}, 'GET');
+        const rows = res.applications || [];
+        document.getElementById('adm-apps-body').innerHTML = rows.length
+          ? rows.map(a => `<tr>
+              <td>${ApiClient.escapeHtml(a.applicationId)}</td>
+              <td>${ApiClient.escapeHtml(a.memberId)}</td>
+              <td>${ApiClient.escapeHtml(a.type)}</td>
+              <td>${a.amount || '-'}</td>
+              <td><span class="badge ${AdminPortal.statusBadge(a.status)}">${ApiClient.escapeHtml(a.status)}</span></td>
+              <td>
+                <select class="form-control" style="min-height:36px;padding:4px 8px;" onchange="changeAppStatus('${a.applicationId}', this.value)">
+                  <option value="">Change...</option>
+                  <option value="UNDER REVIEW">UNDER REVIEW</option>
+                  <option value="KYC REQUIRED">KYC REQUIRED</option>
+                  <option value="APPROVED">APPROVED</option>
+                  <option value="DISBURSED">DISBURSED</option>
+                  <option value="REJECTED">REJECTED</option>
+                  <option value="CLOSED">CLOSED</option>
+                </select>
+              </td>
+            </tr>`).join('')
+          : '<tr><td colspan="6">No applications found.</td></tr>';
+      } catch (e) { showToast(e.message); }
+    }
+    async function changeAppStatus(applicationId, status) {
+      if (!status) return;
+      try {
+        await ApiClient.request('adminUpdateApplication', { applicationId, status });
+        showToast('Status updated to ' + status);
+        loadApps();
+      } catch (e) { showToast(e.message); }
+    }
+    loadApps();
+  </script>
+</body>
+</html>

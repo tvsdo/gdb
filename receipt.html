@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Receipt | MAA GOURI FOUNDATION</title>
+  <meta name="theme-color" content="#1B365D">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="offline-banner" class="offline-banner">You are offline. Live data requires connection.</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="dashboard.html" class="brand">
+        <div class="brand-mark">MGF</div>
+        <div class="brand-text">
+          <span>Official Receipt</span>
+          <small id="member-id-badge">MAA GOURI FOUNDATION</small>
+        </div>
+      </a>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="dashboard.html" class="btn btn-outline" style="min-height:36px;padding:0 12px;">Dashboard</a>
+        <button class="btn btn-secondary" style="min-height:36px;padding:0 12px;" onclick="Auth.logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+  <main class="container" style="padding:24px 16px;max-width:520px;">
+    <div class="card" id="receipt-box">
+      <div style="text-align:center;border-bottom:2px solid var(--primary);padding-bottom:12px;margin-bottom:14px;">
+        <h2 style="color:var(--primary);">MAA GOURI FOUNDATION</h2>
+        <p style="font-size:12.5px;">Uttar Harishchandrapur, Malda | Helpline: 9733322375</p>
+        <span class="badge badge-success" style="margin-top:6px;">OFFICIAL RECEIPT</span>
+      </div>
+      <div style="font-size:14px;line-height:1.9;">
+        <div><strong>Receipt No.:</strong> <span id="r-no">-</span></div>
+        <div><strong>Date:</strong> <span id="r-date">-</span></div>
+        <div><strong>Member ID:</strong> <span id="r-mem">-</span></div>
+        <div><strong>Account No.:</strong> <span id="r-acc">-</span></div>
+        <div><strong>Amount:</strong> <span id="r-amt">-</span></div>
+        <div><strong>Payment Mode:</strong> <span id="r-mode">-</span></div>
+        <div><strong>Transaction Reference:</strong> <span id="r-ref">-</span></div>
+        <div><strong>Status:</strong> <span id="r-st">-</span></div>
+      </div>
+      <div style="margin-top:26px;text-align:right;border-top:1px dashed var(--border);padding-top:10px;font-size:13px;">
+        <strong>Authorized Signatory</strong>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;" class="no-print">
+      <button class="btn btn-primary" onclick="window.print()">Print Receipt</button>
+      <a href="passbook.html" class="btn btn-outline">Back to Passbook</a>
+    </div>
+  </main>
+  <nav class="bottom-nav" aria-label="Member Mobile Navigation">
+    <a href="dashboard.html" class=""><span>Home</span></a>
+    <a href="loan-application.html" class=""><span>Apply</span></a>
+    <a href="payment.html" class=""><span>Pay</span></a>
+    <a href="passbook.html" class=""><span>Passbook</span></a>
+    <a href="support.html" class=""><span>Support</span></a>
+  </nav>
+  <script src="api.js"></script><script src="auth.js"></script><script src="app.js"></script>
+  <script>
+    Auth.requireLogin();
+    const params = new URLSearchParams(window.location.search);
+    const receiptNo = params.get('receiptNo') || '';
+    ApiClient.request('getReceipt', { receiptNo }).then(res => {
+      const r = res.receipt || {};
+      document.getElementById('r-no').textContent = r.receiptNo || receiptNo || '-';
+      document.getElementById('r-date').textContent = r.date || '-';
+      document.getElementById('r-mem').textContent = r.memberId || '-';
+      document.getElementById('r-acc').textContent = r.accountNo || '-';
+      document.getElementById('r-amt').textContent = r.amount ? 'INR ' + r.amount : '-';
+      document.getElementById('r-mode').textContent = r.paymentMode || '-';
+      document.getElementById('r-ref').textContent = r.txnRef || '-';
+      document.getElementById('r-st').textContent = r.status || '-';
+    }).catch(e => showToast(e.message));
+  </script>
+</body>
+</html>

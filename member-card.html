@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Member Card | MAA GOURI FOUNDATION</title>
+  <meta name="theme-color" content="#1B365D">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="offline-banner" class="offline-banner">You are offline. Live data requires connection.</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="dashboard.html" class="brand">
+        <div class="brand-mark">MGF</div>
+        <div class="brand-text">
+          <span>Digital Member Card</span>
+          <small id="member-id-badge">MAA GOURI FOUNDATION</small>
+        </div>
+      </a>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="dashboard.html" class="btn btn-outline" style="min-height:36px;padding:0 12px;">Dashboard</a>
+        <button class="btn btn-secondary" style="min-height:36px;padding:0 12px;" onclick="Auth.logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+  <main class="container" style="padding:24px 16px;">
+    <div class="id-card" style="margin-bottom:16px;">
+      <div class="id-card-header">
+        <strong>MAA GOURI FOUNDATION</strong>
+        <span class="badge badge-success" id="card-status">ACTIVE</span>
+      </div>
+      <div class="id-card-body">
+        <div class="id-photo">PHOTO</div>
+        <div style="font-size:13px;">
+          <div style="font-size:16px;font-weight:700;" id="card-name">Member Name</div>
+          <div>ID: <strong id="card-id">MGF-APP-000000</strong></div>
+          <div>Joined: <span id="card-joined">-</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="id-card id-card-back" style="margin-bottom:18px;">
+      <p><strong>Organization:</strong> MAA GOURI FOUNDATION</p>
+      <p><strong>Location:</strong> Uttar Harishchandrapur, Malda</p>
+      <p><strong>Helpline:</strong> 9733322375</p>
+      <p style="margin-top:16px;border-top:1px dashed var(--border);padding-top:10px;"><strong>Authorized Representative</strong></p>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:center;" class="no-print">
+      <button class="btn btn-primary" onclick="window.print()">Print / Download PDF</button>
+      <a href="dashboard.html" class="btn btn-outline">Back</a>
+    </div>
+  </main>
+  <nav class="bottom-nav" aria-label="Member Mobile Navigation">
+    <a href="dashboard.html" class=""><span>Home</span></a>
+    <a href="loan-application.html" class=""><span>Apply</span></a>
+    <a href="payment.html" class=""><span>Pay</span></a>
+    <a href="passbook.html" class=""><span>Passbook</span></a>
+    <a href="support.html" class=""><span>Support</span></a>
+  </nav>
+  <script src="api.js"></script><script src="auth.js"></script><script src="app.js"></script>
+  <script>
+    Auth.requireLogin();
+    ApiClient.request('getMemberCard', {}, 'GET').then(res => {
+      const c = res.card || {};
+      document.getElementById('card-name').textContent = c.fullName || '-';
+      document.getElementById('card-id').textContent = c.memberId || '-';
+      document.getElementById('card-joined').textContent = (c.joiningDate || '').slice(0, 10);
+      document.getElementById('card-status').textContent = c.status || 'PENDING';
+    }).catch(e => showToast(e.message));
+  </script>
+</body>
+</html>

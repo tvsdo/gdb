@@ -1,0 +1,9 @@
+{
+  "name": "Maa Gouri Foundation",
+  "short_name": "Maa Gouri",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#1B365D",
+  "icons": []
+}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apply for Assistance | MAA GOURI FOUNDATION</title>
+  <meta name="theme-color" content="#1B365D">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="offline-banner" class="offline-banner">You are offline. Live data requires connection.</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="dashboard.html" class="brand">
+        <div class="brand-mark">MGF</div>
+        <div class="brand-text">
+          <span>Assistance Application</span>
+          <small id="member-id-badge">MAA GOURI FOUNDATION</small>
+        </div>
+      </a>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="dashboard.html" class="btn btn-outline" style="min-height:36px;padding:0 12px;">Dashboard</a>
+        <button class="btn btn-secondary" style="min-height:36px;padding:0 12px;" onclick="Auth.logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+  <main class="container" style="padding:20px 16px;max-width:640px;">
+    <div class="disclaimer" style="margin-bottom:16px;">
+      Any financial assistance is subject to eligibility, verification, applicable policies and applicable legal/regulatory requirements.
+    </div>
+    <div class="card">
+      <h2 style="color:var(--primary);margin-bottom:12px;">Submit Support Application</h2>
+      <form id="app-form">
+        <div class="form-group">
+          <label>Assistance Category</label>
+          <select class="form-control" name="category" required>
+            <option value="LIVELIHOOD_SUPPORT">Small Livelihood / Self-Employment Support</option>
+            <option value="EMERGENCY_SUPPORT">Community Member Support</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Requested Amount (INR)</label>
+          <input class="form-control" type="number" name="amount" min="500" required>
+        </div>
+        <div class="form-group">
+          <label>Preferred Tenure (Months)</label>
+          <select class="form-control" name="tenureMonths" required>
+            <option value="6">6 Months</option>
+            <option value="12">12 Months</option>
+            <option value="18">18 Months</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Purpose &amp; Notes</label>
+          <textarea class="form-control" name="purpose" rows="3" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="apply-btn">Submit Application</button>
+      </form>
+    </div>
+  </main>
+  <nav class="bottom-nav" aria-label="Member Mobile Navigation">
+    <a href="dashboard.html" class=""><span>Home</span></a>
+    <a href="loan-application.html" class="active"><span>Apply</span></a>
+    <a href="payment.html" class=""><span>Pay</span></a>
+    <a href="passbook.html" class=""><span>Passbook</span></a>
+    <a href="support.html" class=""><span>Support</span></a>
+  </nav>
+  <script src="api.js"></script><script src="auth.js"></script><script src="app.js"></script>
+  <script>
+    Auth.requireLogin();
+    document.getElementById('app-form').onsubmit = async e => {
+      e.preventDefault();
+      const btn = document.getElementById('apply-btn');
+      btn.disabled = true;
+      try {
+        const data = Object.fromEntries(new FormData(e.target).entries());
+        const res = await ApiClient.request('apply', data);
+        showToast('Submitted! Reference: ' + res.applicationId);
+        e.target.reset();
+      } catch (err) { showToast(err.message); }
+      btn.disabled = false;
+    };
+  </script>
+</body>
+</html>

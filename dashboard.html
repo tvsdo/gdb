@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Dashboard | MAA GOURI FOUNDATION</title>
+  <meta name="theme-color" content="#1B365D">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="offline-banner" class="offline-banner">You are offline. Live data requires connection.</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="dashboard.html" class="brand">
+        <div class="brand-mark">MGF</div>
+        <div class="brand-text">
+          <span>Member Dashboard</span>
+          <small id="member-id-badge">MAA GOURI FOUNDATION</small>
+        </div>
+      </a>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="dashboard.html" class="btn btn-outline" style="min-height:36px;padding:0 12px;">Dashboard</a>
+        <button class="btn btn-secondary" style="min-height:36px;padding:0 12px;" onclick="Auth.logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+  <main class="container" style="padding:20px 16px;">
+    <div class="card" style="background:var(--primary);color:#fff;margin-bottom:16px;">
+      <p style="font-size:13px;color:#CBD5E1;">Welcome</p>
+      <h2 id="member-name">Member</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <span class="badge badge-info" id="account-status">Status: -</span>
+        <span class="badge badge-warning" id="kyc-status">KYC: -</span>
+      </div>
+    </div>
+
+    <div class="grid grid-4" style="margin-bottom:18px;">
+      <a href="member-card.html" class="card" style="text-align:center;"><strong>Member ID</strong></a>
+      <a href="kyc.html" class="card" style="text-align:center;"><strong>KYC</strong></a>
+      <a href="loan-details.html" class="card" style="text-align:center;"><strong>Account</strong></a>
+      <a href="passbook.html" class="card" style="text-align:center;"><strong>Passbook</strong></a>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+      <a href="loan-application.html" class="btn btn-secondary btn-sm">Apply Assistance</a>
+      <a href="payment.html" class="btn btn-support btn-sm">Pay Installment</a>
+      <a href="statement.html" class="btn btn-outline btn-sm">Statement</a>
+      <a href="profile.html" class="btn btn-outline btn-sm">Profile</a>
+      <a href="support.html" class="btn btn-outline btn-sm">Support</a>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3>Recent Activity</h3>
+        <a href="statement.html" style="font-size:13px;color:var(--secondary);font-weight:600;">Full Statement</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Particulars</th><th>Debit</th><th>Credit</th><th>Balance</th></tr></thead>
+          <tbody id="recent-txns"><tr><td colspan="5">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <nav class="bottom-nav" aria-label="Member Mobile Navigation">
+    <a href="dashboard.html" class="active"><span>Home</span></a>
+    <a href="loan-application.html" class=""><span>Apply</span></a>
+    <a href="payment.html" class=""><span>Pay</span></a>
+    <a href="passbook.html" class=""><span>Passbook</span></a>
+    <a href="support.html" class=""><span>Support</span></a>
+  </nav>
+  <script src="api.js"></script><script src="auth.js"></script><script src="app.js"></script>
+  <script src="member.js"></script>
+  <script>
+    (async () => {
+      try {
+        const p = await MemberPortal.loadProfileHeader();
+        document.getElementById('member-name').textContent = p.fullName || 'Member';
+        document.getElementById('account-status').textContent = 'Account: ' + (p.status || 'PENDING');
+        document.getElementById('kyc-status').textContent = 'KYC: ' + (p.kycStatus || 'PENDING');
+
+        const pb = await ApiClient.request('getPassbook', {}, 'GET');
+        const rows = (pb.entries || []).slice(-5).reverse();
+        document.getElementById('recent-txns').innerHTML = rows.length
+          ? rows.map(r => `<tr><td>${ApiClient.escapeHtml(r.date)}</td><td>${ApiClient.escapeHtml(r.particulars)}</td><td>${r.debit || '-'}</td><td>${r.credit || '-'}</td><td>${r.balance}</td></tr>`).join('')
+          : '<tr><td colspan="5" style="color:var(--muted);">No transactions recorded yet.</td></tr>';
+      } catch (err) {
+        showToast(err.message);
+      }
+    })();
+  </script>
+</body>
+</html>

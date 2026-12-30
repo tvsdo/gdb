@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Profile | MAA GOURI FOUNDATION</title>
+  <meta name="theme-color" content="#1B365D">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="offline-banner" class="offline-banner">You are offline. Live data requires connection.</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="dashboard.html" class="brand">
+        <div class="brand-mark">MGF</div>
+        <div class="brand-text">
+          <span>Member Profile</span>
+          <small id="member-id-badge">MAA GOURI FOUNDATION</small>
+        </div>
+      </a>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="dashboard.html" class="btn btn-outline" style="min-height:36px;padding:0 12px;">Dashboard</a>
+        <button class="btn btn-secondary" style="min-height:36px;padding:0 12px;" onclick="Auth.logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+  <main class="container" style="padding:20px 16px;max-width:640px;">
+    <div class="card">
+      <h2 style="color:var(--primary);margin-bottom:14px;">My Profile</h2>
+      <form id="profile-form">
+        <div class="form-group"><label>Member / Application ID</label><input class="form-control" id="p-id" disabled></div>
+        <div class="form-group"><label>Full Name</label><input class="form-control" id="p-name" disabled></div>
+        <div class="form-group"><label>Mobile Number</label><input class="form-control" id="p-mobile" disabled></div>
+        <div class="form-group"><label>Email</label><input class="form-control" name="email" id="p-email"></div>
+        <div class="form-group"><label>Address</label><input class="form-control" name="address" id="p-address"></div>
+        <div class="form-group"><label>Occupation</label><input class="form-control" name="occupation" id="p-occupation"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="save-prof-btn">Update Editable Details</button>
+      </form>
+    </div>
+  </main>
+  <nav class="bottom-nav" aria-label="Member Mobile Navigation">
+    <a href="dashboard.html" class=""><span>Home</span></a>
+    <a href="loan-application.html" class=""><span>Apply</span></a>
+    <a href="payment.html" class=""><span>Pay</span></a>
+    <a href="passbook.html" class=""><span>Passbook</span></a>
+    <a href="support.html" class=""><span>Support</span></a>
+  </nav>
+  <script src="api.js"></script><script src="auth.js"></script><script src="app.js"></script>
+  <script src="member.js"></script>
+  <script>
+    (async () => {
+      try {
+        const p = await MemberPortal.loadProfileHeader();
+        document.getElementById('p-id').value = p.memberId || '';
+        document.getElementById('p-name').value = p.fullName || '';
+        document.getElementById('p-mobile').value = p.mobile || '';
+        document.getElementById('p-email').value = p.email || '';
+        document.getElementById('p-address').value = p.address || '';
+        document.getElementById('p-occupation').value = p.occupation || '';
+      } catch (e) { showToast(e.message); }
+    })();
+    document.getElementById('profile-form').onsubmit = async e => {
+      e.preventDefault();
+      const btn = document.getElementById('save-prof-btn');
+      btn.disabled = true;
+      try {
+        const data = Object.fromEntries(new FormData(e.target).entries());
+        await ApiClient.request('updateProfile', data);
+        showToast('Profile updated successfully.');
+      } catch (err) { showToast(err.message); }
+      btn.disabled = false;
+    };
+  </script>
+</body>
+</html>

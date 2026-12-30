@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Details | MAA GOURI FOUNDATION</title>
+  <meta name="theme-color" content="#1B365D">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="offline-banner" class="offline-banner">You are offline. Live data requires connection.</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="dashboard.html" class="brand">
+        <div class="brand-mark">MGF</div>
+        <div class="brand-text">
+          <span>Account Details</span>
+          <small id="member-id-badge">MAA GOURI FOUNDATION</small>
+        </div>
+      </a>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="dashboard.html" class="btn btn-outline" style="min-height:36px;padding:0 12px;">Dashboard</a>
+        <button class="btn btn-secondary" style="min-height:36px;padding:0 12px;" onclick="Auth.logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+  <main class="container" style="padding:20px 16px;">
+    <div class="card" style="margin-bottom:16px;">
+      <h2 style="color:var(--primary);margin-bottom:12px;">Account Summary</h2>
+      <div class="grid grid-4" id="acc-grid">
+        <div><small style="color:var(--muted);">Account No.</small><div id="a-no"><strong>-</strong></div></div>
+        <div><small style="color:var(--muted);">Approved Amount</small><div id="a-app"><strong>-</strong></div></div>
+        <div><small style="color:var(--muted);">Installment</small><div id="a-inst"><strong>-</strong></div></div>
+        <div><small style="color:var(--muted);">Next Due Date</small><div id="a-due"><strong>-</strong></div></div>
+        <div><small style="color:var(--muted);">Total Paid</small><div id="a-paid"><strong>-</strong></div></div>
+        <div><small style="color:var(--muted);">Outstanding</small><div id="a-out"><strong>-</strong></div></div>
+        <div><small style="color:var(--muted);">Overdue</small><div id="a-ovd"><strong>-</strong></div></div>
+        <div><small style="color:var(--muted);">Status</small><div id="a-st"><span class="badge badge-info">-</span></div></div>
+      </div>
+    </div>
+    <a href="payment.html" class="btn btn-support">Proceed to Payment</a>
+  </main>
+  <nav class="bottom-nav" aria-label="Member Mobile Navigation">
+    <a href="dashboard.html" class=""><span>Home</span></a>
+    <a href="loan-application.html" class=""><span>Apply</span></a>
+    <a href="payment.html" class=""><span>Pay</span></a>
+    <a href="passbook.html" class=""><span>Passbook</span></a>
+    <a href="support.html" class=""><span>Support</span></a>
+  </nav>
+  <script src="api.js"></script><script src="auth.js"></script><script src="app.js"></script>
+  <script src="loan.js"></script>
+  <script>
+    LoanModule.loadAccountSummary().then(res => {
+      const a = res.account || {};
+      document.getElementById('a-no').innerHTML = `<strong>${ApiClient.escapeHtml(a.accountNo || 'No Active Account')}</strong>`;
+      document.getElementById('a-app').innerHTML = `<strong>${a.approvedAmount ?? '-'}</strong>`;
+      document.getElementById('a-inst').innerHTML = `<strong>${a.installmentAmount ?? '-'}</strong>`;
+      document.getElementById('a-due').innerHTML = `<strong>${ApiClient.escapeHtml(a.nextDueDate || '-')}</strong>`;
+      document.getElementById('a-paid').innerHTML = `<strong>${a.totalPaid ?? 0}</strong>`;
+      document.getElementById('a-out').innerHTML = `<strong>${a.outstanding ?? 0}</strong>`;
+      document.getElementById('a-ovd').innerHTML = `<strong>${a.overdue ?? 0}</strong>`;
+      document.getElementById('a-st').innerHTML = `<span class="badge badge-info">${ApiClient.escapeHtml(a.status || 'NONE')}</span>`;
+    }).catch(e => showToast(e.message));
+  </script>
+</body>
+</html>

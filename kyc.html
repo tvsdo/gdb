@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KYC Verification | MAA GOURI FOUNDATION</title>
+  <meta name="theme-color" content="#1B365D">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="offline-banner" class="offline-banner">You are offline. Live data requires connection.</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="dashboard.html" class="brand">
+        <div class="brand-mark">MGF</div>
+        <div class="brand-text">
+          <span>KYC Verification</span>
+          <small id="member-id-badge">MAA GOURI FOUNDATION</small>
+        </div>
+      </a>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="dashboard.html" class="btn btn-outline" style="min-height:36px;padding:0 12px;">Dashboard</a>
+        <button class="btn btn-secondary" style="min-height:36px;padding:0 12px;" onclick="Auth.logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+  <main class="container" style="padding:20px 16px;max-width:640px;">
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="color:var(--primary);">KYC Status</h2>
+        <span class="badge badge-warning" id="kyc-badge">PENDING</span>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px;">All documents are transmitted over HTTPS directly to private organizational storage. Public links are never generated.</p>
+    </div>
+
+    <div class="card">
+      <form id="kyc-form">
+        <div class="form-group">
+          <label>Document Type</label>
+          <select class="form-control" name="docType" required>
+            <option value="PHOTO_ID">Photo Identity Proof</option>
+            <option value="ADDRESS_PROOF">Address Proof</option>
+            <option value="PAN">PAN (where applicable)</option>
+            <option value="MEMBER_PHOTO">Member Passport Photo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Document Number / Reference</label>
+          <input class="form-control" name="docNumber" required>
+        </div>
+        <div class="form-group">
+          <label>Select File (JPG, PNG, or PDF under 3 MB)</label>
+          <input class="form-control" type="file" id="kyc-file" accept=".jpg,.jpeg,.png,.pdf" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="kyc-btn">Upload Securely</button>
+      </form>
+    </div>
+  </main>
+  <nav class="bottom-nav" aria-label="Member Mobile Navigation">
+    <a href="dashboard.html" class=""><span>Home</span></a>
+    <a href="loan-application.html" class=""><span>Apply</span></a>
+    <a href="payment.html" class=""><span>Pay</span></a>
+    <a href="passbook.html" class=""><span>Passbook</span></a>
+    <a href="support.html" class=""><span>Support</span></a>
+  </nav>
+  <script src="api.js"></script><script src="auth.js"></script><script src="app.js"></script>
+  <script src="member.js"></script>
+  <script>
+    Auth.requireLogin();
+    ApiClient.request('getKYCStatus', {}, 'GET').then(res => {
+      document.getElementById('kyc-badge').textContent = res.status || 'PENDING';
+    }).catch(() => {});
+
+    document.getElementById('kyc-form').onsubmit = async e => {
+      e.preventDefault();
+      const btn = document.getElementById('kyc-btn');
+      btn.disabled = true; btn.textContent = 'Uploading...';
+      try {
+        const fileInput = document.getElementById('kyc-file');
+        const file = fileInput.files[0];
+        const base64Data = await MemberPortal.fileToBase64(file);
+        const fd = new FormData(e.target);
+        await ApiClient.request('submitKYC', {
+          docType: fd.get('docType'),
+          docNumber: fd.get('docNumber'),
+          fileName: file.name,
+          mimeType: file.type,
+          base64Data
+        });
+        showToast('Document submitted for verification.');
+        e.target.reset();
+      } catch (err) {
+        showToast(err.message);
+      }
+      btn.disabled = false; btn.textContent = 'Upload Securely';
+    };
+  </script>
+</body>
+</html>

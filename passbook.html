@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Passbook | MAA GOURI FOUNDATION</title>
+  <meta name="theme-color" content="#1B365D">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="offline-banner" class="offline-banner">You are offline. Live data requires connection.</div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="dashboard.html" class="brand">
+        <div class="brand-mark">MGF</div>
+        <div class="brand-text">
+          <span>Digital Passbook</span>
+          <small id="member-id-badge">MAA GOURI FOUNDATION</small>
+        </div>
+      </a>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="dashboard.html" class="btn btn-outline" style="min-height:36px;padding:0 12px;">Dashboard</a>
+        <button class="btn btn-secondary" style="min-height:36px;padding:0 12px;" onclick="Auth.logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+  <main class="container" style="padding:20px 16px;">
+    <div class="card">
+      <div style="text-align:center;margin-bottom:16px;">
+        <h2 style="color:var(--primary);">MAA GOURI FOUNDATION</h2>
+        <p style="font-size:13px;">Uttar Harishchandrapur, Malda | Member Loan &amp; Repayment Passbook</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Particulars</th><th>Debit</th><th>Credit</th><th>Balance</th><th>Receipt No.</th></tr></thead>
+          <tbody id="pb-body"><tr><td colspan="6">Loading...</td></tr></tbody>
+        </table>
+      </div>
+      <p style="margin-top:16px;font-weight:600;color:var(--secondary);font-size:13px;text-align:center;">
+        “সকল কিস্তি রসিদ ও সই-সিলসহ পাসবুকে এন্ট্রি করিয়ে নেবেন।”
+      </p>
+      <div style="margin-top:16px;display:flex;gap:10px;justify-content:center;" class="no-print">
+        <button class="btn btn-primary" onclick="window.print()">Print / Download PDF</button>
+        <a href="dashboard.html" class="btn btn-outline">Back</a>
+      </div>
+    </div>
+  </main>
+  <nav class="bottom-nav" aria-label="Member Mobile Navigation">
+    <a href="dashboard.html" class=""><span>Home</span></a>
+    <a href="loan-application.html" class=""><span>Apply</span></a>
+    <a href="payment.html" class=""><span>Pay</span></a>
+    <a href="passbook.html" class="active"><span>Passbook</span></a>
+    <a href="support.html" class=""><span>Support</span></a>
+  </nav>
+  <script src="api.js"></script><script src="auth.js"></script><script src="app.js"></script>
+  <script>
+    Auth.requireLogin();
+    ApiClient.request('getPassbook', {}, 'GET').then(res => {
+      const rows = res.entries || [];
+      document.getElementById('pb-body').innerHTML = rows.length
+        ? rows.map(r => `<tr><td>${ApiClient.escapeHtml(r.date)}</td><td>${ApiClient.escapeHtml(r.particulars)}</td><td>${r.debit || ''}</td><td>${r.credit || ''}</td><td>${r.balance}</td><td><a href="receipt.html?receiptNo=${encodeURIComponent(r.receiptNo || '')}" style="color:var(--primary);text-decoration:underline;">${ApiClient.escapeHtml(r.receiptNo || '')}</a></td></tr>`).join('')
+        : '<tr><td colspan="6">No passbook entries available.</td></tr>';
+    }).catch(e => showToast(e.message));
+  </script>
+</body>
+</html>
